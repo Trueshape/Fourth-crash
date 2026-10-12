@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Card Fighter 3D</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+      <div id="ui-overlay">
+        <div id="hud">
+          <div class="hp-bar player"><div class="hp-fill" id="player-hp"></div></div>
+          <div class="hp-bar enemy"><div class="hp-fill" id="enemy-hp"></div></div>
+        </div>
+        <div id="hand"></div>
+        <div id="turn-banner"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
