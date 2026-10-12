@@ -42,7 +42,7 @@ function renderHp() {
 }
 
 const FAN_ROTATION_STEP = 8; // deg per card away from the hand's centre
-const FAN_X_STEP = 46; // px horizontal overlap per card
+const FAN_X_STEP = 86; // px horizontal spacing per card (kept wide so neighbours stay clickable)
 const FAN_Y_CURVE = 7; // px the fan dips per step away from centre
 
 function renderHand() {

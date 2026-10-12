@@ -50,6 +50,8 @@ body {
 #backdrop {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  object-fit: cover;
+  object-position: center bottom;
 }
 
 #ui-overlay {
