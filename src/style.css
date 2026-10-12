@@ -1,10 +1,12 @@
 :root {
   --bg: #0b0d14;
   --panel: rgba(10, 12, 20, 0.85);
-  --accent-attack: #ff5a5a;
-  --accent-heavy: #ff8a3d;
+  --accent-jab: #ff5a5a;
+  --accent-sweep: #ff8a3d;
+  --accent-projectile: #3ddc97;
+  --accent-shoryuken: #b26cff;
   --accent-block: #4da3ff;
-  --accent-counter: #b26cff;
+  --accent-ui: #b26cff;
   --text: #e8ecf8;
 }
 
@@ -23,12 +25,12 @@ body {
 }
 
 ::selection {
-  background: var(--accent-counter);
+  background: var(--accent-ui);
   color: #0b0d14;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-counter);
+  outline: 2px solid var(--accent-ui);
   outline-offset: 3px;
 }
 
@@ -111,7 +113,7 @@ body {
 #turn-banner button {
   margin-top: 10px;
   padding: 8px 22px;
-  background: var(--accent-counter);
+  background: var(--accent-ui);
   border: none;
   border-radius: 6px;
   color: #11081f;
@@ -231,18 +233,22 @@ body {
   opacity: 0.75;
 }
 
-.card--attack {
-  --card-accent: var(--accent-attack);
+.card--jab {
+  --card-accent: var(--accent-jab);
 }
 
-.card--heavy {
-  --card-accent: var(--accent-heavy);
+.card--sweep {
+  --card-accent: var(--accent-sweep);
+}
+
+.card--projectile {
+  --card-accent: var(--accent-projectile);
+}
+
+.card--shoryuken {
+  --card-accent: var(--accent-shoryuken);
 }
 
 .card--block {
   --card-accent: var(--accent-block);
-}
-
-.card--counter {
-  --card-accent: var(--accent-counter);
 }

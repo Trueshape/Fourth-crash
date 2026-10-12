@@ -28,7 +28,7 @@ let locked = false;
 
 function animKindFor(effect: Card['effect']): 'attack' | 'block' | 'counter' {
   if (effect === 'block') return 'block';
-  if (effect === 'counter') return 'counter';
+  if (effect === 'shoryuken') return 'counter';
   return 'attack';
 }
 
