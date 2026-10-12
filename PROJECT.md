@@ -108,5 +108,5 @@ Esempio di `decisions.md`:
 
 ## Stato
 
-- **Passo attuale:** 6 (scaffold progetto)
-- **Prossima azione (meno di 2 minuti):** creare il progetto Vite+TS+Three.js ed eseguire `npm run dev`
+- **Passo attuale:** 6 completato (scaffold + git locale fatti); manca solo il repo GitHub remoto, in attesa di conferma utente.
+- **Prossima azione (meno di 2 minuti):** decidere se creare il repo GitHub privato e pusharlo, poi iniziare a iterare sul bilanciamento delle carte.
