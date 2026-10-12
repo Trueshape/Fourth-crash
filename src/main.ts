@@ -2,17 +2,29 @@ import '@fontsource/rajdhani/500.css';
 import '@fontsource/rajdhani/700.css';
 import './style.css';
 import { ArenaScene } from './scene';
+import { PixelBackdrop } from './pixelBackdrop';
 import { createFighter, resolveRound, chooseAiCard, drawHand, type Fighter } from './combat';
 import type { Card } from './cards';
 import { cardGlyph } from './cardGlyphs';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
+const backdropCanvas = document.querySelector<HTMLCanvasElement>('#backdrop')!;
 const handEl = document.querySelector<HTMLDivElement>('#hand')!;
 const bannerEl = document.querySelector<HTMLDivElement>('#turn-banner')!;
 const playerHpEl = document.querySelector<HTMLDivElement>('#player-hp')!;
 const enemyHpEl = document.querySelector<HTMLDivElement>('#enemy-hp')!;
 
 const scene = new ArenaScene(canvas);
+
+const backdrop = new PixelBackdrop(backdropCanvas);
+let lastFrame = performance.now();
+function animateBackdrop(now: number) {
+  const dt = (now - lastFrame) / 1000;
+  lastFrame = now;
+  backdrop.tick(dt);
+  requestAnimationFrame(animateBackdrop);
+}
+requestAnimationFrame(animateBackdrop);
 
 let player: Fighter;
 let enemy: Fighter;

@@ -13,12 +13,14 @@ export class ArenaScene {
   private clock = new THREE.Clock();
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setClearColor(0x000000, 0);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0b0d14);
-    this.scene.fog = new THREE.Fog(0x0b0d14, 9, 20);
+    // sfondo trasparente: lo sfondo pixel art (#backdrop) si vede dietro la scena;
+    // la nebbia riprende il colore caldo dell'orizzonte dipinto per fondersi con esso.
+    this.scene.fog = new THREE.Fog(0x7a3f3a, 8, 19);
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
     this.camera.position.set(0, 2.2, 7);
