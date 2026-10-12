@@ -1,7 +1,10 @@
+import '@fontsource/rajdhani/500.css';
+import '@fontsource/rajdhani/700.css';
 import './style.css';
 import { ArenaScene } from './scene';
 import { createFighter, resolveRound, chooseAiCard, drawHand, type Fighter } from './combat';
 import type { Card } from './cards';
+import { cardGlyph } from './cardGlyphs';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
 const handEl = document.querySelector<HTMLDivElement>('#hand')!;
@@ -22,20 +25,50 @@ function animKindFor(effect: Card['effect']): 'attack' | 'block' | 'counter' {
 }
 
 function renderHp() {
-  playerHpEl.style.width = `${(player.hp / player.maxHp) * 100}%`;
-  enemyHpEl.style.width = `${(enemy.hp / enemy.maxHp) * 100}%`;
+  playerHpEl.style.transform = `scaleX(${player.hp / player.maxHp})`;
+  enemyHpEl.style.transform = `scaleX(${enemy.hp / enemy.maxHp})`;
 }
+
+const FAN_ROTATION_STEP = 8; // deg per card away from the hand's centre
+const FAN_X_STEP = 46; // px horizontal overlap per card
+const FAN_Y_CURVE = 7; // px the fan dips per step away from centre
 
 function renderHand() {
   handEl.innerHTML = '';
-  for (const card of player.hand) {
+  const count = player.hand.length;
+  const centre = (count - 1) / 2;
+
+  player.hand.forEach((card, i) => {
+    const offset = i - centre;
+    const rot = offset * FAN_ROTATION_STEP;
+    const tx = offset * FAN_X_STEP;
+    const ty = Math.pow(Math.abs(offset), 1.5) * FAN_Y_CURVE;
+    const z = Math.round(100 - Math.abs(offset) * 10);
+
     const el = document.createElement('button');
     el.className = `card card--${card.effect}`;
     el.disabled = locked;
-    el.innerHTML = `<span class="card-name">${card.name}</span><span class="card-desc">${card.description}</span>`;
+    el.style.setProperty('--rot', `${rot}deg`);
+    el.style.setProperty('--tx', `${tx}px`);
+    el.style.setProperty('--ty', `${ty}px`);
+    el.style.setProperty('--z', `${z}`);
+
+    const valueBadge = card.value > 0 ? `<span class="card-value">${card.value}</span>` : '<span></span>';
+
+    el.innerHTML = `
+      <div class="card-header">
+        <span></span>
+        ${valueBadge}
+      </div>
+      <div class="card-glyph">${cardGlyph(card.effect)}</div>
+      <div class="card-footer">
+        <div class="card-name">${card.name}</div>
+        <div class="card-desc">${card.description}</div>
+      </div>
+    `;
     el.addEventListener('click', () => playCard(card));
     handEl.appendChild(el);
-  }
+  });
 }
 
 function playCard(card: Card) {
