@@ -1,30 +1,26 @@
 import '@fontsource/rajdhani/500.css';
 import '@fontsource/rajdhani/700.css';
 import './style.css';
-import { ArenaScene } from './scene';
-import { PixelBackdrop } from './pixelBackdrop';
+import { PixelArena } from './pixelArena';
 import { createFighter, resolveRound, chooseAiCard, drawHand, type Fighter } from './combat';
 import type { Card } from './cards';
 import { cardGlyph } from './cardGlyphs';
 
-const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
-const backdropCanvas = document.querySelector<HTMLCanvasElement>('#backdrop')!;
+const stageCanvas = document.querySelector<HTMLCanvasElement>('#stage')!;
 const handEl = document.querySelector<HTMLDivElement>('#hand')!;
 const bannerEl = document.querySelector<HTMLDivElement>('#turn-banner')!;
 const playerHpEl = document.querySelector<HTMLDivElement>('#player-hp')!;
 const enemyHpEl = document.querySelector<HTMLDivElement>('#enemy-hp')!;
 
-const scene = new ArenaScene(canvas);
-
-const backdrop = new PixelBackdrop(backdropCanvas);
+const arena = new PixelArena(stageCanvas);
 let lastFrame = performance.now();
-function animateBackdrop(now: number) {
+function animateArena(now: number) {
   const dt = (now - lastFrame) / 1000;
   lastFrame = now;
-  backdrop.tick(dt);
-  requestAnimationFrame(animateBackdrop);
+  arena.tick(dt);
+  requestAnimationFrame(animateArena);
 }
-requestAnimationFrame(animateBackdrop);
+requestAnimationFrame(animateArena);
 
 let player: Fighter;
 let enemy: Fighter;
@@ -96,13 +92,13 @@ function playCard(card: Card) {
   enemy.hand = enemy.hand.filter((c) => c.uid !== enemyCard.uid);
   enemy.discard.push(enemyCard);
 
-  scene.playAnimation('player', animKindFor(card.effect));
-  scene.playAnimation('enemy', animKindFor(enemyCard.effect));
+  arena.playAnimation('player', animKindFor(card.effect));
+  arena.playAnimation('enemy', animKindFor(enemyCard.effect));
   bannerEl.textContent = result.log;
 
   setTimeout(() => {
-    if (result.playerDamageTaken > 0) scene.playAnimation('player', 'hit');
-    if (result.enemyDamageTaken > 0) scene.playAnimation('enemy', 'hit');
+    if (result.playerDamageTaken > 0) arena.playAnimation('player', 'hit');
+    if (result.enemyDamageTaken > 0) arena.playAnimation('enemy', 'hit');
     renderHp();
   }, 180);
 

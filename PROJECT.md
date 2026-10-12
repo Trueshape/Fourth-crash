@@ -9,13 +9,13 @@ Regola: non scrivere codice finché i passi 1-5 non sono compilati.
 
 Cerca "[idea] open source" e "[idea] app". Se qualcosa fa già l'80%, usalo o parti da lì.
 
-- **Trovato:** Yomi (card game di Sirlin che simula un picchiaduro a turni), Fights in Tight Spaces (tattico a carte stile action-movie). Nessuno dei due ha una scena 3D stile arena picchiaduro.
-- **Perché lo costruisco comunque:** l'angolo "arena 3D stile picchiaduro + carte" non esiste già pronto; qui l'obiettivo è anche imparare Three.js.
+- **Trovato:** Yomi (card game di Sirlin che simula un picchiaduro a turni), Fights in Tight Spaces (tattico a carte stile action-movie). Nessuno dei due ha un'arena pixel art da picchiaduro.
+- **Perché lo costruisco comunque:** l'angolo "arena pixel art da picchiaduro + carte" non esiste già pronto.
 
 ## 1. Scopo (10 min)
 
-- **Nome:** da definire (working title: "Card Fighter 3D")
-- **Cosa fa, in una frase:** Un picchiaduro a turni in cui due combattenti si affrontano in un'arena 3D usando carte per eseguire mosse, combo e difese.
+- **Nome:** da definire (working title: "Card Fighter 3D" — nome storico, il gioco ora è 2D)
+- **Cosa fa, in una frase:** Un picchiaduro a turni in cui due combattenti si affrontano in un'arena pixel art usando carte per eseguire mosse, combo e difese.
 - **Nicchia (per chi, quale settore):** giocatori a cui piacciono i deckbuilder/roguelike (Slay the Spire) e vogliono quella sensazione mischiata all'estetica di un picchiaduro 1v1.
 - **Finito quando** (massimo 3 criteri verificabili):
   1. Un combattimento 1v1 completo e giocabile: mano di carte, risoluzione del turno, animazioni base in arena, vittoria/sconfitta.
@@ -31,13 +31,12 @@ Scegli uno: [ ] sito web  [ ] web app  [ ] app desktop  [ ] app mobile  [ ] scri
 
 Se conosci già uno strumento che risolve il problema, usa quello. Altrimenti parti dal default.
 
-**Scelta:** Vite + TypeScript + Three.js, UI carte in HTML/CSS overlay, GSAP per animazioni carte/UI
-**Motivo (una riga):** setup minimo e veloce per un gioco 3D nel browser; TS evita bug stupidi nella logica di combattimento a turni; HTML/CSS per le carte è più semplice di farle in 3D e si anima bene con GSAP.
+**Scelta:** Vite + TypeScript, arena+combattenti in pixel art 2D su `<canvas>` (niente motore 3D), UI carte in HTML/CSS overlay, GSAP per animazioni (carte/UI e stato dei combattenti)
+**Motivo (una riga):** un gioco a turni con carte non sfrutta camera dinamica/fisica/movimento libero — i vantaggi di Three.js; partito in 3D (capsule placeholder) poi tornato al 2D perché lo scontro di stile con lo sfondo pixel art rendeva tutto "vecchio" (vedi `decisions.md`).
 
 **Librerie già pronte da riusare** (non farle inventare all'AI):
 - UI: shadcn/ui
-- Animazioni: GSAP (scroll, reveal, hover, click)
-- 3D: Three.js
+- Animazioni: GSAP (scroll, reveal, hover, click, stato numerico per gli sprite)
 - Onboarding/tour: driver.js
 - Componenti web (slider, tab, navigazione): Osmo Vault (osmo.supply)
 
@@ -64,7 +63,7 @@ Flusso: **Prompt → Piano → Costruzione**. Il passo di mezzo è quello che co
 4. Per un progetto nuovo: brainstorm → specifica → piano di implementazione → costruzione.
 
 **Versione 1 (3-5 funzioni indispensabili):**
-- [ ] Arena 3D con due personaggi placeholder (capsule/mesh semplici) e camera stile picchiaduro (laterale/3-4)
+- [x] Arena 2D in pixel art con due combattenti sprite e inquadratura laterale stile picchiaduro
 - [ ] Sistema a turni: mano di carte, gioco carta → esecuzione mossa → risoluzione danno/effetti
 - [ ] IA avversario base (scelta carte semplice, non random puro)
 - [ ] UI carte in overlay (mano, HP/energia, click per giocare)

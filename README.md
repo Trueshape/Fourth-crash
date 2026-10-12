@@ -1,6 +1,6 @@
 # Card Fighter 3D
 
-Picchiaduro a turni con carte, arena in 3D (Three.js). Ogni round entrambi i combattenti scelgono una carta (attacco, attacco pesante, parata, contrattacco) e si risolve simultaneamente, come un clash di picchiaduro.
+Picchiaduro a turni con carte, arena in pixel art 2D. Ogni round entrambi i combattenti scelgono una carta (attacco, attacco pesante, parata, contrattacco) e si risolve simultaneamente, come un clash di picchiaduro.
 
 ## Stato
 
