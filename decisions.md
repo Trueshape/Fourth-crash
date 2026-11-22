@@ -2,6 +2,31 @@
 
 Una riga per ogni scelta importante (data, cosa, perché).
 
+## Riferimenti dai picchiaduro
+
+Stato: **dentro** = nel primo rilascio · **dopo** = previsto, non ora · **scartata** = non la useremo.
+
+| Gioco | Elemento | Nostra idea | Stato |
+|---|---|---|---|
+| Street Fighter | Pugno/Calcio light, medium, heavy (LP/MP/HP, LK/MK/HK) | Tre intensità di colpo con costo/velocità/danno diversi. Shoto ha già Pugno e Spazzata, le intensità arriverebbero dopo | dopo |
+| Street Fighter | Archetipi (Shoto, Grappler, Rushdown, Zoner) | Roster a 4 con triangolo validato | dentro (Shoto) / dopo (gli altri) |
+| Street Fighter | Shoryuken (anti-aereo), Hadoken (proiettile) | Shoryuken e Proiettile del mazzo di Shoto | dentro |
+| Tekken | Colpi high / middle / low | Pugno = alto/medio, Spazzata = basso, Parata non ferma la Spazzata | dentro |
+| Tekken | Juggle | Catena di colpi in aria dopo un colpo che solleva | dopo |
+| Killer Instinct | Combo breaker | Carta che interrompe una sequenza avversaria | dopo |
+| Killer Instinct | Ultra combo | Mossa finale caricata da barra | dopo |
+| Guilty Gear | Roman cancel | Spendere una risorsa per annullare un'azione | dopo |
+| Mortal Kombat | Fatality (overkill) | Colpo finale quando l'avversario è a pochi HP | dopo |
+| Smash | Knockback e ring-out | Colpo che spinge verso il bordo, collegato al ring-out contro il muro | dopo |
+| KOF | Squadra da 3 e barra di potenza | Tre combattenti per squadra, barra che si carica per una mossa speciale (da verificare nei dettagli) | dopo |
+| Rival Schools | Mosse di squadra | Attacchi combinati tra due personaggi (da verificare nei dettagli) | dopo |
+| Darkstalkers | Combo a catena | Sequenza di colpi che si concatenano (da verificare nei dettagli) | dopo |
+| DOA | Interazione con gli ambienti | Ambiente con effetto (es. muro che rimbalza) | dopo |
+| Evil Zone | Cinematiche | Animazione finale del colpo decisivo | dopo |
+| Soulcalibur | Ring-out, Guard Impact, Soul Charge | Cadere fuori perde il round; parata a tempo che rompe la guardia; barra che sblocca una mossa forte | dopo (da verificare nei dettagli) |
+
+Nota: nei giochi elencati, Light/Medium/Heavy è la convenzione di Street Fighter. Tekken usa High/Mid/Low. Le due convenzioni non sono intercambiabili, quindi le teniamo separate.
+
 ```
 2026-10-12 — Vite + TypeScript + Three.js, niente framework UI — setup minimo per un gioco 3D nel browser, carte gestite in HTML/CSS overlay invece che in 3D (più semplice, si anima bene con GSAP).
 2026-10-12 — Combattimento a rivelazione simultanea (non a turni sequenziali) — richiesto esplicitamente: deve sentirsi come un picchiaduro (clash), non come un JRPG a turni.

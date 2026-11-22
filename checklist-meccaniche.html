@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Checklist meccaniche</title>
+<style>
+  :root { --bg:#0b0d14; --panel:#141826; --text:#e8ecf8; --muted:#9aa3bd; --line:#262c40;
+    --yes:#3ddc97; --no:#ff5a5a; --maybe:#f2b544; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom: 20px; }
+  .count { color: var(--muted); font-size: 13px; margin-right:auto; }
+  button.action { background: var(--panel); color: var(--text); border:1px solid var(--line); border-radius:8px;
+    padding:8px 14px; font: inherit; font-size:14px; cursor:pointer; }
+  button.action:hover { border-color: var(--muted); }
+  h2 { font-size: 16px; font-weight: 500; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .item { display:flex; gap:12px; align-items:flex-start; background: var(--panel); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+  .item .text { flex:1; }
+  .item .name { font-size: 15px; font-weight: 500; }
+  .item .desc { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .state { min-width: 96px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+    color: var(--muted); font: inherit; font-size: 13px; padding: 6px 12px; cursor: pointer; }
+  .state[data-v="yes"] { color: var(--yes); border-color: var(--yes); }
+  .state[data-v="no"] { color: var(--no); border-color: var(--no); }
+  .state[data-v="maybe"] { color: var(--maybe); border-color: var(--maybe); }
+  .state:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  #out { width: 100%; min-height: 140px; margin-top: 14px; background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 13px/1.5 Consolas, monospace; display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Checklist meccaniche</h1>
+  <p class="sub">Clicca su ogni voce per cambiare stato: vuoto → sì → no → considera. Lo stato si salva nel browser.</p>
+  <div class="bar">
+    <span class="count" id="count"></span>
+    <button class="action" id="export">Esporta riepilogo</button>
+    <button class="action" id="reset">Azzera</button>
+  </div>
+  <div id="list"></div>
+  <textarea id="out" readonly></textarea>
+</div>
+<script>
+const SECTIONS = [
+  { title: 'Concetti globali e meccaniche generiche', items: [
+    ['m-parrybreak', 'Rottura della parata', 'Un\'azione speciale o un contrattacco che supera il blocco avversario'],
+    ['m-cancel', 'Cancellazione di mossa', 'Annullare il recupero di un colpo per passare a un\'altra azione, con un costo'],
+    ['m-resource', 'Barra risorsa', 'Riserva che si carica con i colpi o si consuma per potenziare, usata per più meccaniche'],
+    ['m-frame', 'Frame data e spazio', 'Tempi di attivazione e distanza come unica regola per chi colpisce per primo'],
+    ['m-state', 'State machine', 'Un personaggio è in un solo stato alla volta: IDLE, ATTACKING, BLOCKING, HITSTUN'],
+    ['m-boxes', 'Hitbox, hurtbox, pushbox', 'Hurtbox: parti vulnerabili. Hitbox: aree d\'attacco attive in un frame. Pushbox: impedisce la compenetrazione'],
+    ['m-phases', 'Frame data a tre fasi', 'Ogni mossa divisa in startup (prima dell\'impatto), active (danno possibile), recovery (vulnerabilità finale)'],
+    ['g-whiff', 'Whiff / recovery', 'Punizione per attacchi andati a vuoto'],
+  ]},
+  { title: 'Darkstalkers', items: [
+    ['ds-chain', 'Chain Combo (Magic Series)', 'Concatenazione diretta L → M → H'],
+    ['ds-airdash', 'Air Dash', 'Scatti aerei per muoversi velocemente'],
+    ['ds-pursuit', 'Pursuit Attacks (OTG)', 'Attacchi diretti all\'avversario mentre è a terra'],
+  ]},
+  { title: 'Dead or Alive', items: [
+    ['doa-hazard', 'Danger Zones & Hazard ambientali', 'Pareti elettrificate, esplosivi, cadute di livello'],
+    ['doa-triangle', 'Triangle System / Hold', 'Contromosse e parate tipo sasso-carta-forbice'],
+    ['doa-critical', 'Critical Stuns', 'Stordimento in cui si può solo tentare una contromossa'],
+    ['doa-bounds', 'Environment Bounds', 'Oggetti o superfici distruttibili per allungare le combo'],
+  ]},
+  { title: 'Evil Zone', items: [
+    ['ez-cine', 'Inquadrature cinematografiche dinamiche', 'Telecamera anime/TV durante le mosse'],
+    ['ez-anima', 'Sistema ad anima / canto', 'Regia drammatica con pose di chiusura e dialoghi'],
+    ['ez-stance', 'Guard Pressure & Stance', 'Cambio di postura o inquadratura in base alla distanza'],
+    ['ez-hold', 'Press & Hold System', 'Comandi semplificati con pressione prolungata'],
+  ]},
+  { title: 'Guilty Gear', items: [
+    ['gg-psych', 'Psych Burst', 'Onda d\'urto difensiva per spezzare le combo subite'],
+    ['gg-dust', 'Dust Attack', 'Attacco universale per lanciare in aria o spazzare a terra'],
+  ]},
+  { title: 'Killer Instinct', items: [
+    ['ki-breaker', 'Combo Breaker', 'Interrompe la combo indovinando la forza del colpo'],
+    ['ki-lockout', 'Lockout System', 'Penalità e blocco difensivo se si sbaglia il tempo del Breaker'],
+    ['ki-ultra', 'Ultra Combo', 'Sequenze automatiche devastanti a fine match'],
+  ]},
+  { title: 'Mortal Kombat', items: [
+    ['mk-fatality', 'Fatality / Overkill', 'Esecuzione cinematografica a fine scontro'],
+    ['mk-block', 'Tasto parata dedicato', 'Tasto specifico per la parata invece di arretrare'],
+    ['mk-krushing', 'Krushing Blow', 'Varianti devastanti attivate solo a condizioni precise'],
+    ['mk-xray', 'Fatal Blow / X-Ray', 'Super mosse cinematiche attivabili solo a HP bassi'],
+  ]},
+  { title: 'Rival Schools', items: [
+    ['rs-assist', 'Team Assist', 'Invocazione del compagno in panchina per attacchi o cure'],
+    ['rs-super', 'Team Super', 'Attacco combinato a due personaggi'],
+    ['rs-sidestep', 'Side-Step / 3D Dodge', 'Schivate laterali per evitare i colpi rettilinei'],
+  ]},
+  { title: 'Smash Bros.', items: [
+    ['sm-kb', 'Percentuale di knockback', 'Più danno accumulato, più spinta indietro (senza HP)'],
+    ['sm-ringout', 'Ring-out & recupero', 'Vittoria scaraventando il nemico fuori dai bordi'],
+    ['sm-shield', 'Shield & Dodge', 'Scudo che si consuma e schivate temporaneamente invulnerabili'],
+    ['sm-di', 'Directional Influence', 'Influenzare la traiettoria quando si viene colpiti'],
+  ]},
+  { title: 'Street Fighter', items: [
+    ['sf-archetypes', 'Archetipi fissati', 'Shoto, Grappler, Rushdown, Zoner, Puppet'],
+  ]},
+  { title: 'Tekken', items: [
+    ['tk-hml', 'High / Mid / Low', 'Colpi su tre altezze con parate dedicate'],
+    ['tk-wall', 'Wall Bounce (senza juggle)', 'Impatto con rimbalzo a parete'],
+    ['tk-3d', 'Movimento 3D / sidestep', 'Scatti laterali e riposizionamento attorno al bersaglio'],
+    ['tk-rage', 'Rage Art / Rage Drive', 'Potenziamento e super mosse a HP bassi'],
+  ]},
+  { title: 'KOF', items: [
+    ['kof-team', 'Formazione 3v3 a eliminazione', 'Roster di 3 in sequenza'],
+    ['kof-max', 'MAX Mode', 'Stato temporaneo che sblocca combo speciali'],
+    ['kof-jumps', 'Varietà di salti', 'Approcci aerei diversi (short/full jump)'],
+  ]},
+  { title: 'Idee non scartate', items: [
+    ['x-ambient', 'Carte ambiente (Marvel Snap)', 'Carta ambiente rivelata per round con effetto globale'],
+  ]},
+];
+
+const STATES = ['', 'yes', 'no', 'maybe'];
+const LABEL = { '': '—', yes: 'sì', no: 'no', maybe: 'considera' };
+const KEY = 'checklist-meccaniche-v1';
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function render() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  let total = 0, done = 0;
+  for (const sec of SECTIONS) {
+    const h = document.createElement('h2');
+    h.textContent = sec.title;
+    list.appendChild(h);
+    for (const [id, name, desc] of sec.items) {
+      total++;
+      const v = state[id] || '';
+      if (v) done++;
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `<div class="text"><div class="name"></div><div class="desc"></div></div>
+        <button class="state" data-id="${id}" data-v="${v}">${LABEL[v]}</button>`;
+      row.querySelector('.name').textContent = name;
+      row.querySelector('.desc').textContent = desc;
+      list.appendChild(row);
+    }
+  }
+  document.getElementById('count').textContent = `${done} di ${total} valutate`;
+}
+
+document.getElementById('list').addEventListener('click', (e) => {
+  const btn = e.target.closest('button.state');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const next = STATES[(STATES.indexOf(state[id] || '') + 1) % STATES.length];
+  if (next) state[id] = next; else delete state[id];
+  save();
+  render();
+});
+
+document.getElementById('export').addEventListener('click', () => {
+  const lines = [];
+  for (const sec of SECTIONS) {
+    const rows = sec.items.filter(([id]) => state[id]).map(([id, name]) => `  - ${name}: ${LABEL[state[id]]}`);
+    if (rows.length) { lines.push(sec.title); lines.push(...rows); }
+  }
+  const out = document.getElementById('out');
+  out.value = lines.length ? lines.join('\n') : 'Nessuna voce valutata.';
+  out.style.display = 'block';
+  out.select();
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm('Azzerare tutte le valutazioni?')) return;
+  state = {};
+  save();
+  document.getElementById('out').style.display = 'none';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
